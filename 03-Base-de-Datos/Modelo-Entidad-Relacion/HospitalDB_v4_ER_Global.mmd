@@ -1,0 +1,688 @@
+---
+title: HospitalDB v4 - Modelo entidad-relación global
+---
+erDiagram
+    direction TB
+
+    %% 112 tablas. Este diagrama muestra las 170 FK de negocio.
+    %% Las 224 FK de auditoría están en Relaciones_y_Cardinalidades_v4.csv.
+    %% En notas y órdenes se exige consulta_id XOR paciente_directo_id.
+
+    roles {
+        int rol_id PK
+    }
+    permisos {
+        int permiso_id PK
+    }
+    roles_permisos {
+        int roles_permisos_id PK
+        int rol_id FK
+        int permiso_id FK
+    }
+    usuarios {
+        int usuario_id PK
+        int rol_id FK
+        int empleado_id FK
+        varchar nombre_usuario UK
+    }
+    bitacora_auditoria {
+        int bitacora_id PK
+        int usuario_id FK
+    }
+    paises {
+        int pais_id PK
+    }
+    estados {
+        int estado_id PK
+        int pais_id FK
+    }
+    ciudades {
+        int ciudad_id PK
+        int estado_id FK
+    }
+    codigos_postales {
+        int codigo_postal_id PK
+        int ciudad_id FK
+    }
+    hospitales {
+        int hospital_id PK
+        int ciudad_id FK
+        int codigo_postal_id FK
+    }
+    edificios {
+        int edificio_id PK
+        int hospital_id FK
+    }
+    pisos {
+        int piso_id PK
+        int edificio_id FK
+    }
+    areas {
+        int area_id PK
+        int piso_id FK
+    }
+    consultorios {
+        int consultorio_id PK
+        int area_id FK
+    }
+    quirofanos {
+        int quirofano_id PK
+        int area_id FK
+    }
+    habitaciones {
+        int habitacion_id PK
+        int area_id FK
+    }
+    camas {
+        int cama_id PK
+        int habitacion_id FK
+    }
+    almacenes {
+        int almacen_id PK
+        int hospital_id FK
+    }
+    departamentos_rh {
+        int departamento_id PK
+        int hospital_id FK
+    }
+    puestos {
+        int puesto_id PK
+    }
+    generos {
+        int genero_id PK
+    }
+    empleados {
+        int empleado_id PK
+        int hospital_id FK
+        int departamento_id FK
+        int puesto_id FK
+        int genero_id FK
+    }
+    doctores {
+        int doctor_id PK
+        int empleado_id FK,UK
+    }
+    especialidades_medicas {
+        int especialidad_id PK
+    }
+    doctores_especialidades {
+        int doctores_especialidades_id PK
+        int doctor_id FK
+        int especialidad_id FK
+    }
+    cedulas_profesionales {
+        int cedula_id PK
+        int doctor_id FK
+    }
+    turnos {
+        int turno_id PK
+        int hospital_id FK
+    }
+    horarios_empleados {
+        int horario_id PK
+        int empleado_id FK
+        int turno_id FK
+    }
+    tipos_contrato {
+        int tipo_contrato_id PK
+    }
+    monedas {
+        int moneda_id PK
+    }
+    contratos_laborales {
+        int contrato_id PK
+        int empleado_id FK
+        int tipo_contrato_id FK
+        int moneda_id FK
+    }
+    nominas {
+        int nomina_id PK
+        int empleado_id FK
+    }
+    asistencias {
+        int asistencia_id PK
+        int empleado_id FK
+    }
+    vacaciones_permisos {
+        int permiso_id PK
+        int empleado_id FK
+    }
+    capacitaciones {
+        int capacitacion_id PK
+        int empleado_id FK
+    }
+    tipos_sangre {
+        int tipo_sangre_id PK
+    }
+    estados_civiles {
+        int estado_civil_id PK
+    }
+    ocupaciones {
+        int ocupacion_id PK
+    }
+    pacientes {
+        int paciente_id PK
+        int genero_id FK
+        int tipo_sangre_id FK
+        int estado_civil_id FK
+        int ciudad_id FK
+        int pais_nacionalidad_id FK
+        int ocupacion_id FK
+    }
+    contactos_emergencia {
+        int contacto_id PK
+        int paciente_id FK
+    }
+    alergias {
+        int alergia_id PK
+    }
+    pacientes_alergias {
+        int pacientes_alergias_id PK
+        int paciente_id FK
+        int alergia_id FK
+    }
+    antecedentes_medicos_familiares {
+        int antecedente_id PK
+        int paciente_id FK
+    }
+    aseguradoras {
+        int aseguradora_id PK
+    }
+    polizas_seguro {
+        int poliza_id PK
+        int aseguradora_id FK
+    }
+    pacientes_seguros {
+        int pacientes_seguros_id PK
+        int paciente_id FK
+        int poliza_id FK
+    }
+    discapacidades {
+        int discapacidad_id PK
+    }
+    pacientes_discapacidades {
+        int pacientes_discapacidades_id PK
+        int paciente_id FK
+        int discapacidad_id FK
+    }
+    tutores_responsables {
+        int tutor_id PK
+        int paciente_id FK
+    }
+    tipos_cita {
+        int tipo_cita_id PK
+    }
+    estatus_citas {
+        int estatus_cita_id PK
+    }
+    citas {
+        int cita_id PK
+        int hospital_id FK
+        int paciente_id FK
+        int doctor_id FK
+        int consultorio_id FK
+        int tipo_cita_id FK
+        int estatus_cita_id FK
+    }
+    motivos_consulta {
+        int motivo_id PK
+    }
+    consultas {
+        int consulta_id PK
+        int cita_id FK
+        int paciente_id FK
+        int doctor_id FK
+        int consultorio_id FK
+        int motivo_id FK
+    }
+    catalogo_cie10 {
+        int cie10_id PK
+        varchar codigo UK
+    }
+    diagnosticos {
+        int diagnostico_id PK
+        int consulta_id FK
+        int cie10_id FK
+    }
+    signos_vitales {
+        int signo_id PK
+        int consulta_id FK
+    }
+    notas_medicas {
+        int nota_id PK
+        int consulta_id FK
+        int paciente_directo_id FK
+        int doctor_id FK
+    }
+    expedientes_clinicos {
+        int expediente_id PK
+        int paciente_id FK
+        int hospital_id FK
+    }
+    admisiones {
+        int admision_id PK
+        int expediente_id FK
+        int doctor_id FK
+    }
+    tipos_alta {
+        int tipo_alta_id PK
+    }
+    altas_medicas {
+        int alta_id PK
+        int admision_id FK
+        int tipo_alta_id FK
+        int doctor_id FK
+    }
+    hospitalizaciones {
+        int hospitalizacion_id PK
+        int admision_id FK
+        int cama_id FK
+        int doctor_id FK
+    }
+    tipos_cirugia {
+        int tipo_cirugia_id PK
+    }
+    cirugias {
+        int cirugia_id PK
+        int hospitalizacion_id FK
+        int paciente_id FK
+        int quirofano_id FK
+        int tipo_cirugia_id FK
+        int doctor_id FK
+    }
+    procedimientos_medicos {
+        int procedimiento_id PK
+        int paciente_id FK
+        int doctor_id FK
+        int consulta_id FK
+    }
+    consentimientos_informados {
+        int consentimiento_id PK
+        int paciente_id FK
+        int cirugia_id FK
+        int procedimiento_id FK
+    }
+    evolucion_pacientes {
+        int evolucion_id PK
+        int hospitalizacion_id FK
+        int doctor_id FK
+    }
+    unidades_medida {
+        int unidad_medida_id PK
+    }
+    tipos_estudio_laboratorio {
+        int tipo_estudio_lab_id PK
+        int unidad_medida_id FK
+    }
+    estudios_laboratorio {
+        int estudio_lab_id PK
+        int paciente_id FK
+        int doctor_id FK
+        int tipo_estudio_lab_id FK
+    }
+    resultados_laboratorio {
+        int resultado_lab_id PK
+        int estudio_lab_id FK
+        int unidad_medida_id FK
+        int validado_por_doctor_id FK
+    }
+    tipos_estudio_imagenologia {
+        int tipo_estudio_img_id PK
+    }
+    estudios_imagenologia {
+        int estudio_img_id PK
+        int paciente_id FK
+        int doctor_id FK
+        int tipo_estudio_img_id FK
+    }
+    resultados_imagenologia {
+        int resultado_img_id PK
+        int estudio_img_id FK
+        int radiologo_doctor_id FK
+    }
+    ordenes_medicas {
+        int orden_id PK
+        int paciente_directo_id FK
+        int doctor_id FK
+        int consulta_id FK
+    }
+    detalle_ordenes_medicas {
+        int detalle_orden_id PK
+        int orden_id FK
+        int estudio_lab_id FK
+        int estudio_img_id FK
+        int receta_id FK
+        int procedimiento_id FK
+    }
+    laboratorios_farmaceuticos {
+        int laboratorio_farmaceutico_id PK
+        int pais_id FK
+    }
+    categorias_medicamentos {
+        int categoria_medicamento_id PK
+    }
+    medicamentos {
+        int medicamento_id PK
+        int categoria_medicamento_id FK
+        int laboratorio_farmaceutico_id FK
+    }
+    presentaciones_medicamentos {
+        int presentacion_id PK
+        int medicamento_id FK
+        int unidad_medida_id FK
+    }
+    interacciones_medicamentos {
+        int interaccion_id PK
+        int medicamento_id_1 FK
+        int medicamento_id_2 FK
+    }
+    recetas_medicas {
+        int receta_id PK
+        int paciente_id FK
+        int doctor_id FK
+        int consulta_id FK
+    }
+    detalle_recetas {
+        int detalle_receta_id PK
+        int receta_id FK
+        int presentacion_id FK
+    }
+    proveedores {
+        int proveedor_id PK
+    }
+    lotes_medicamentos {
+        int lote_id PK
+        int presentacion_id FK
+        int proveedor_id FK
+    }
+    inventario_farmacia {
+        int inventario_farmacia_id PK
+        int almacen_id FK
+        int lote_id FK
+    }
+    tipos_movimiento_inventario {
+        int tipo_movimiento_id PK
+    }
+    movimientos_inventario_farmacia {
+        int movimiento_farmacia_id PK
+        int inventario_farmacia_id FK
+        int tipo_movimiento_id FK
+    }
+    devoluciones_farmacia {
+        int devolucion_farmacia_id PK
+        int lote_id FK
+        int paciente_id FK
+    }
+    compras_farmacia {
+        int compra_farmacia_id PK
+        int proveedor_id FK
+        int almacen_id FK
+    }
+    detalle_compras_farmacia {
+        int detalle_compra_farmacia_id PK
+        int compra_farmacia_id FK
+        int presentacion_id FK
+    }
+    fabricantes_insumos {
+        int fabricante_insumo_id PK
+        int pais_id FK
+    }
+    categorias_insumos {
+        int categoria_insumo_id PK
+    }
+    insumos_medicos {
+        int insumo_id PK
+        int categoria_insumo_id FK
+        int fabricante_insumo_id FK
+        int unidad_medida_id FK
+    }
+    proveedores_insumos {
+        int proveedor_insumo_id PK
+    }
+    lotes_insumos {
+        int lote_insumo_id PK
+        int insumo_id FK
+        int proveedor_insumo_id FK
+    }
+    inventario_insumos {
+        int inventario_insumo_id PK
+        int almacen_id FK
+        int lote_insumo_id FK
+    }
+    movimientos_inventario_insumos {
+        int movimiento_insumo_id PK
+        int inventario_insumo_id FK
+        int tipo_movimiento_id FK
+    }
+    compras_insumos {
+        int compra_insumo_id PK
+        int proveedor_insumo_id FK
+        int almacen_id FK
+    }
+    detalle_compras_insumos {
+        int detalle_compra_insumo_id PK
+        int compra_insumo_id FK
+        int insumo_id FK
+    }
+    equipos_medicos {
+        int equipo_id PK
+        int hospital_id FK
+        int area_id FK
+    }
+    mantenimientos_equipos {
+        int mantenimiento_id PK
+        int equipo_id FK
+    }
+    servicios_hospitalarios {
+        int servicio_id PK
+        int hospital_id FK
+    }
+    precios_servicios {
+        int precio_servicio_id PK
+        int servicio_id FK
+        int hospital_id FK
+        int moneda_id FK
+    }
+    convenios_empresariales {
+        int convenio_id PK
+        int hospital_id FK
+    }
+    cuentas_pacientes {
+        int cuenta_paciente_id PK
+        int paciente_id FK
+        int hospital_id FK
+        int admision_id FK
+    }
+    cargos_cuenta_paciente {
+        int cargo_id PK
+        int cuenta_paciente_id FK
+        int servicio_id FK
+    }
+    facturas {
+        int factura_id PK
+        int cuenta_paciente_id FK
+        int hospital_id FK
+    }
+    detalle_facturas {
+        int detalle_factura_id PK
+        int factura_id FK
+        int cargo_id FK
+    }
+    metodos_pago {
+        int metodo_pago_id PK
+    }
+    pagos {
+        int pago_id PK
+        int factura_id FK
+        int metodo_pago_id FK
+    }
+    roles ||..o{ roles_permisos : "rol_id"
+    permisos ||..o{ roles_permisos : "permiso_id"
+    roles |o..o{ usuarios : "rol_id"
+    empleados |o..o{ usuarios : "empleado_id"
+    usuarios |o..o{ bitacora_auditoria : "usuario_id"
+    paises ||..o{ estados : "pais_id"
+    estados ||..o{ ciudades : "estado_id"
+    ciudades ||..o{ codigos_postales : "ciudad_id"
+    ciudades |o..o{ hospitales : "ciudad_id"
+    codigos_postales |o..o{ hospitales : "codigo_postal_id"
+    hospitales ||..o{ edificios : "hospital_id"
+    edificios ||..o{ pisos : "edificio_id"
+    pisos ||..o{ areas : "piso_id"
+    areas ||..o{ consultorios : "area_id"
+    areas ||..o{ quirofanos : "area_id"
+    areas ||..o{ habitaciones : "area_id"
+    habitaciones ||..o{ camas : "habitacion_id"
+    hospitales ||..o{ almacenes : "hospital_id"
+    hospitales ||..o{ departamentos_rh : "hospital_id"
+    hospitales ||..o{ empleados : "hospital_id"
+    departamentos_rh |o..o{ empleados : "departamento_id"
+    puestos |o..o{ empleados : "puesto_id"
+    generos |o..o{ empleados : "genero_id"
+    empleados ||..o| doctores : "empleado_id"
+    doctores ||..o{ doctores_especialidades : "doctor_id"
+    especialidades_medicas ||..o{ doctores_especialidades : "especialidad_id"
+    doctores ||..o{ cedulas_profesionales : "doctor_id"
+    hospitales ||..o{ turnos : "hospital_id"
+    empleados ||..o{ horarios_empleados : "empleado_id"
+    turnos ||..o{ horarios_empleados : "turno_id"
+    empleados ||..o{ contratos_laborales : "empleado_id"
+    tipos_contrato ||..o{ contratos_laborales : "tipo_contrato_id"
+    monedas |o..o{ contratos_laborales : "moneda_id"
+    empleados ||..o{ nominas : "empleado_id"
+    empleados ||..o{ asistencias : "empleado_id"
+    empleados ||..o{ vacaciones_permisos : "empleado_id"
+    empleados ||..o{ capacitaciones : "empleado_id"
+    generos |o..o{ pacientes : "genero_id"
+    tipos_sangre |o..o{ pacientes : "tipo_sangre_id"
+    estados_civiles |o..o{ pacientes : "estado_civil_id"
+    ciudades |o..o{ pacientes : "ciudad_id"
+    paises |o..o{ pacientes : "pais_nacionalidad_id"
+    ocupaciones |o..o{ pacientes : "ocupacion_id"
+    pacientes ||..o{ contactos_emergencia : "paciente_id"
+    pacientes ||..o{ pacientes_alergias : "paciente_id"
+    alergias ||..o{ pacientes_alergias : "alergia_id"
+    pacientes ||..o{ antecedentes_medicos_familiares : "paciente_id"
+    aseguradoras ||..o{ polizas_seguro : "aseguradora_id"
+    pacientes ||..o{ pacientes_seguros : "paciente_id"
+    polizas_seguro ||..o{ pacientes_seguros : "poliza_id"
+    pacientes ||..o{ pacientes_discapacidades : "paciente_id"
+    discapacidades ||..o{ pacientes_discapacidades : "discapacidad_id"
+    pacientes ||..o{ tutores_responsables : "paciente_id"
+    hospitales ||..o{ citas : "hospital_id"
+    pacientes ||..o{ citas : "paciente_id"
+    doctores ||..o{ citas : "doctor_id"
+    consultorios |o..o{ citas : "consultorio_id"
+    tipos_cita ||..o{ citas : "tipo_cita_id"
+    estatus_citas ||..o{ citas : "estatus_cita_id"
+    citas |o..o{ consultas : "cita_id"
+    pacientes ||..o{ consultas : "paciente_id"
+    doctores ||..o{ consultas : "doctor_id"
+    consultorios |o..o{ consultas : "consultorio_id"
+    motivos_consulta |o..o{ consultas : "motivo_id"
+    consultas ||..o{ diagnosticos : "consulta_id"
+    catalogo_cie10 ||..o{ diagnosticos : "cie10_id"
+    consultas ||..o{ signos_vitales : "consulta_id"
+    consultas |o..o{ notas_medicas : "consulta_id"
+    pacientes |o..o{ notas_medicas : "paciente_directo_id"
+    doctores ||..o{ notas_medicas : "doctor_id"
+    pacientes ||..o{ expedientes_clinicos : "paciente_id"
+    hospitales ||..o{ expedientes_clinicos : "hospital_id"
+    expedientes_clinicos ||..o{ admisiones : "expediente_id"
+    doctores ||..o{ admisiones : "doctor_id"
+    admisiones ||..o{ altas_medicas : "admision_id"
+    tipos_alta ||..o{ altas_medicas : "tipo_alta_id"
+    doctores ||..o{ altas_medicas : "doctor_id"
+    admisiones ||..o{ hospitalizaciones : "admision_id"
+    camas ||..o{ hospitalizaciones : "cama_id"
+    doctores ||..o{ hospitalizaciones : "doctor_id"
+    hospitalizaciones |o..o{ cirugias : "hospitalizacion_id"
+    pacientes ||..o{ cirugias : "paciente_id"
+    quirofanos ||..o{ cirugias : "quirofano_id"
+    tipos_cirugia ||..o{ cirugias : "tipo_cirugia_id"
+    doctores ||..o{ cirugias : "doctor_id"
+    pacientes ||..o{ procedimientos_medicos : "paciente_id"
+    doctores ||..o{ procedimientos_medicos : "doctor_id"
+    consultas |o..o{ procedimientos_medicos : "consulta_id"
+    pacientes ||..o{ consentimientos_informados : "paciente_id"
+    cirugias |o..o{ consentimientos_informados : "cirugia_id"
+    procedimientos_medicos |o..o{ consentimientos_informados : "procedimiento_id"
+    hospitalizaciones ||..o{ evolucion_pacientes : "hospitalizacion_id"
+    doctores ||..o{ evolucion_pacientes : "doctor_id"
+    unidades_medida |o..o{ tipos_estudio_laboratorio : "unidad_medida_id"
+    pacientes ||..o{ estudios_laboratorio : "paciente_id"
+    doctores ||..o{ estudios_laboratorio : "doctor_id"
+    tipos_estudio_laboratorio ||..o{ estudios_laboratorio : "tipo_estudio_lab_id"
+    estudios_laboratorio ||..o{ resultados_laboratorio : "estudio_lab_id"
+    unidades_medida |o..o{ resultados_laboratorio : "unidad_medida_id"
+    doctores |o..o{ resultados_laboratorio : "validado_por_doctor_id"
+    pacientes ||..o{ estudios_imagenologia : "paciente_id"
+    doctores ||..o{ estudios_imagenologia : "doctor_id"
+    tipos_estudio_imagenologia ||..o{ estudios_imagenologia : "tipo_estudio_img_id"
+    estudios_imagenologia ||..o{ resultados_imagenologia : "estudio_img_id"
+    doctores |o..o{ resultados_imagenologia : "radiologo_doctor_id"
+    pacientes |o..o{ ordenes_medicas : "paciente_directo_id"
+    doctores ||..o{ ordenes_medicas : "doctor_id"
+    consultas |o..o{ ordenes_medicas : "consulta_id"
+    ordenes_medicas ||..o{ detalle_ordenes_medicas : "orden_id"
+    estudios_laboratorio |o..o{ detalle_ordenes_medicas : "estudio_lab_id"
+    estudios_imagenologia |o..o{ detalle_ordenes_medicas : "estudio_img_id"
+    recetas_medicas |o..o{ detalle_ordenes_medicas : "receta_id"
+    procedimientos_medicos |o..o{ detalle_ordenes_medicas : "procedimiento_id"
+    paises |o..o{ laboratorios_farmaceuticos : "pais_id"
+    categorias_medicamentos |o..o{ medicamentos : "categoria_medicamento_id"
+    laboratorios_farmaceuticos |o..o{ medicamentos : "laboratorio_farmaceutico_id"
+    medicamentos ||..o{ presentaciones_medicamentos : "medicamento_id"
+    unidades_medida |o..o{ presentaciones_medicamentos : "unidad_medida_id"
+    medicamentos ||..o{ interacciones_medicamentos : "medicamento_id_1"
+    medicamentos ||..o{ interacciones_medicamentos : "medicamento_id_2"
+    pacientes ||..o{ recetas_medicas : "paciente_id"
+    doctores ||..o{ recetas_medicas : "doctor_id"
+    consultas |o..o{ recetas_medicas : "consulta_id"
+    recetas_medicas ||..o{ detalle_recetas : "receta_id"
+    presentaciones_medicamentos ||..o{ detalle_recetas : "presentacion_id"
+    presentaciones_medicamentos ||..o{ lotes_medicamentos : "presentacion_id"
+    proveedores ||..o{ lotes_medicamentos : "proveedor_id"
+    almacenes ||..o{ inventario_farmacia : "almacen_id"
+    lotes_medicamentos ||..o{ inventario_farmacia : "lote_id"
+    inventario_farmacia ||..o{ movimientos_inventario_farmacia : "inventario_farmacia_id"
+    tipos_movimiento_inventario ||..o{ movimientos_inventario_farmacia : "tipo_movimiento_id"
+    lotes_medicamentos ||..o{ devoluciones_farmacia : "lote_id"
+    pacientes |o..o{ devoluciones_farmacia : "paciente_id"
+    proveedores ||..o{ compras_farmacia : "proveedor_id"
+    almacenes ||..o{ compras_farmacia : "almacen_id"
+    compras_farmacia ||..o{ detalle_compras_farmacia : "compra_farmacia_id"
+    presentaciones_medicamentos ||..o{ detalle_compras_farmacia : "presentacion_id"
+    paises |o..o{ fabricantes_insumos : "pais_id"
+    categorias_insumos |o..o{ insumos_medicos : "categoria_insumo_id"
+    fabricantes_insumos |o..o{ insumos_medicos : "fabricante_insumo_id"
+    unidades_medida |o..o{ insumos_medicos : "unidad_medida_id"
+    insumos_medicos ||..o{ lotes_insumos : "insumo_id"
+    proveedores_insumos ||..o{ lotes_insumos : "proveedor_insumo_id"
+    almacenes ||..o{ inventario_insumos : "almacen_id"
+    lotes_insumos ||..o{ inventario_insumos : "lote_insumo_id"
+    inventario_insumos ||..o{ movimientos_inventario_insumos : "inventario_insumo_id"
+    tipos_movimiento_inventario ||..o{ movimientos_inventario_insumos : "tipo_movimiento_id"
+    proveedores_insumos ||..o{ compras_insumos : "proveedor_insumo_id"
+    almacenes ||..o{ compras_insumos : "almacen_id"
+    compras_insumos ||..o{ detalle_compras_insumos : "compra_insumo_id"
+    insumos_medicos ||..o{ detalle_compras_insumos : "insumo_id"
+    hospitales ||..o{ equipos_medicos : "hospital_id"
+    areas |o..o{ equipos_medicos : "area_id"
+    equipos_medicos ||..o{ mantenimientos_equipos : "equipo_id"
+    hospitales |o..o{ servicios_hospitalarios : "hospital_id"
+    servicios_hospitalarios ||..o{ precios_servicios : "servicio_id"
+    hospitales ||..o{ precios_servicios : "hospital_id"
+    monedas |o..o{ precios_servicios : "moneda_id"
+    hospitales ||..o{ convenios_empresariales : "hospital_id"
+    pacientes ||..o{ cuentas_pacientes : "paciente_id"
+    hospitales ||..o{ cuentas_pacientes : "hospital_id"
+    admisiones |o..o{ cuentas_pacientes : "admision_id"
+    cuentas_pacientes ||..o{ cargos_cuenta_paciente : "cuenta_paciente_id"
+    servicios_hospitalarios |o..o{ cargos_cuenta_paciente : "servicio_id"
+    cuentas_pacientes ||..o{ facturas : "cuenta_paciente_id"
+    hospitales ||..o{ facturas : "hospital_id"
+    facturas ||..o{ detalle_facturas : "factura_id"
+    cargos_cuenta_paciente |o..o{ detalle_facturas : "cargo_id"
+    facturas ||..o{ pagos : "factura_id"
+    metodos_pago ||..o{ pagos : "metodo_pago_id"

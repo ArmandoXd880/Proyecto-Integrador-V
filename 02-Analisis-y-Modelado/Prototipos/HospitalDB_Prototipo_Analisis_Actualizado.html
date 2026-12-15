@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HospitalDB | Prototipo de Análisis</title>
+<style>
+:root{color-scheme:light;--ink:#122743;--muted:#526781;--line:#dbe6f2;--primary:#1459ca;--wash:#f2f6fc;--nav:#fff;--ok:#156848;font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--wash)}button,input,select{font:inherit}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.035em;line-height:1.12}h2{font-size:17px}.muted{color:var(--muted)}.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:23px;letter-spacing:-.04em}.mark{display:grid;place-items:center;width:38px;height:38px;background:var(--primary);color:white;border-radius:10px;font-size:27px;font-weight:650}.brand span span{color:var(--primary)}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #5d94ee;outline-offset:2px}.btn{border:1px solid var(--line);border-radius:9px;padding:8px 14px;background:white;font-weight:620}.primary{background:var(--primary);border-color:var(--primary);color:white}label{display:grid;gap:5px;font-weight:650}input,select{width:100%;padding:9px 10px;border:1px solid #c8d5e5;border-radius:8px;color:var(--ink);background:#fff}svg{display:block}.login{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:white}.login-splash{display:grid;grid-template-rows:auto 1fr auto;background:linear-gradient(128deg,#0b2548,#103c77 70%,#1f58aa);color:white;padding:52px 62px;overflow:hidden;position:relative}.login-splash .brand span span{color:#9dccff}.login-splash p{color:#d6e7fc}.login-splash main{padding:74px 0 180px;max-width:480px;position:relative;z-index:1}.login-splash h1{font-size:clamp(34px,5vw,66px);margin:0 0 19px}.pulse{position:absolute;bottom:32px;left:24px;width:100%;height:220px;opacity:.72}.login-form{display:grid;align-content:center;min-height:100%;padding:40px 9vw;gap:18px}.login-form h1{margin-bottom:4px}.login-form form{display:grid;gap:14px}.login-form small{color:var(--muted)}.shell{min-height:100vh;display:grid;grid-template-columns:232px minmax(0,1fr)}aside.nav{background:var(--nav);border-right:1px solid var(--line);padding:18px 12px}.nav .brand{margin:0 0 19px 5px}.nav h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 10px 4px}.nav-button{display:block;width:100%;text-align:left;padding:7px 11px;border:0;background:transparent;border-radius:8px;margin:2px 0;font-size:14px;font-weight:590}.nav-button[aria-current=page]{color:#144c9d;background:#e7f0ff}.nav-button:hover{background:#f0f5fd}.bar{height:67px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 24px}.bar div,.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.page{padding:23px clamp(15px,3vw,38px) 38px;max-width:1440px;margin:auto}.page header{margin:0 0 17px}.page header p{margin-top:6px}.card{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 2px 8px #1637640a;margin-bottom:15px}.card-body{padding:16px 18px}.workspace-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.workspace-bar label{width:min(100%,300px)}.overflow{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:left;border-top:1px solid var(--line);padding:12px 15px}th{background:#f4f8fe;color:#445774;font-size:13px}.tag{display:inline-flex;padding:3px 9px;background:#edf4ff;color:#215a9a;border-radius:20px;font-size:12px;font-weight:680}.tag.design{background:#fff4df;color:#704807}.tag.ok{background:#e8f6ef;color:var(--ok)}.notice{border:1px solid #cfe0f6;border-radius:10px;background:#eaf3ff;padding:10px 14px;color:#244d80;margin:0 0 16px}.status:empty{display:none}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.summary button{text-align:left}.summary h2{font-size:16px}.summary p{margin-top:5px}.rowlink{border:0;background:transparent;color:var(--primary);font-weight:650;text-decoration:underline;padding:0}dialog{border:1px solid var(--line);border-radius:14px;width:min(96%,555px);background:white;color:var(--ink);padding:21px;box-shadow:0 18px 50px #142f5740}dialog::backdrop{background:#18325263}dialog form,.fields{display:grid;gap:12px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}dialog .actions{justify-content:flex-end}dialog dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}dt{font-weight:650}dd{margin:0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs .active{background:#e7f0ff;color:#144c9d}.mini{font-size:13px}
+@media(max-width:800px){.login{grid-template-columns:1fr}.login-splash{padding:18px 23px}.login-splash main{padding:20px 0}.login-splash h1{font-size:33px}.pulse,.login-splash footer{display:none}.login-form{padding:27px 22px}.shell{grid-template-columns:1fr}.nav{max-height:198px;overflow:auto}.nav .brand{margin-bottom:4px}.nav h2{padding-top:5px}.nav-button{display:inline-block;width:auto}.bar{height:auto;min-height:57px;padding:9px 15px}.summary{grid-template-columns:1fr}.fields{grid-template-columns:1fr}}
+dialog:has(.profile-fields){width:min(850px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:24px}
+.profile-fields fieldset{border:0;border-top:1px solid var(--line);margin:10px 0;padding:6px 0 0}
+.profile-fields legend{font-weight:700;padding:0 10px 0 0;color:var(--ink)}
+.profile-fields .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px}
+.profile-fields label{display:grid;gap:2px;font-size:.85rem}
+.profile-fields input,.profile-fields select{width:100%;min-width:0;padding:5px 7px}
+@media(max-width:620px){.profile-fields .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="app"></div><dialog id="modal"></dialog>
+<script>
+"use strict";
+const groups = {
+  "Atención clínica":["pacientes","citas","consultas","hospitalizacion","expediente","laboratorio","mis"],
+  "Operación hospitalaria":["rh","referencias","infra","farmacia","insumos"],
+  "Gestión y seguridad":["parametros","facturacion","seguridad","conexion"]
+};
+const roles = {
+  admin:["Administrador",Object.values(groups).flat().filter(key=>key!=="mis")],
+  doctor:["Médico",["pacientes","citas","consultas","hospitalizacion","expediente","laboratorio"]],
+  recepcion:["Recepción",["pacientes","citas","referencias"]],
+  paciente:["Paciente",["mis"]],
+  enfermeria:["Enfermería",["hospitalizacion","laboratorio"]],
+  rh:["Recursos Humanos",["rh"]],
+  farmacia:["Farmacia",["farmacia"]],
+  caja:["Caja",["facturacion"]]
+};
+const edit = {recepcion:["pacientes","citas"],doctor:["hospitalizacion","laboratorio"],rh:["rh"],farmacia:["farmacia"],caja:["facturacion"]};
+const personal = [
+  ["nombre","Nombre","text",100,true],
+  ["paterno","Apellido paterno","text",100,true],
+  ["materno","Apellido materno","text",100],
+  ["nacimiento","Fecha de nacimiento","date"],
+  ["genero","Género",["Femenino","Masculino","Prefiere no indicar"]]
+];
+const contact = [["telefono","Teléfono","tel",20],["correo","Correo electrónico","email",150],
+  ["direccion","Dirección","text",250]];
+const identity = [["curp","CURP","text",18],["rfc","RFC","text",13],
+  ["tipoIdentificacion","Tipo de identificación","text",50],
+  ["numeroIdentificacion","Número de identificación","text",50]];
+const profileFields = {
+  pacientes:[
+    ["Datos personales",[...personal.slice(0,3),["nacimiento","Fecha de nacimiento","date",null,true],personal[4],
+      ["civil","Estado civil",["Soltero(a)","Casado(a)","Unión libre","Divorciado(a)","Viudo(a)"]],
+      ["nacionalidad","Nacionalidad",["Mexicana","Estadounidense","Canadiense"]],
+      ["ocupacion","Ocupación",["Administración","Comercio","Docencia","Estudiante","Servicios"]]]],
+    ["Datos clínicos",[["sangre","Tipo de sangre",["A+","A−","B+","B−","AB+","AB−","O+","O−"]]]],
+    ["Contacto y domicilio",[...contact,["ciudad","Ciudad de residencia",["Monclova","Frontera","Saltillo"]]]],
+    ["Identificación",identity]
+  ],
+  rh:[
+    ["Datos personales",personal],
+    ["Datos laborales",[
+      ["sede","Hospital",["Sede Monclova","Sede Saltillo"],null,true],
+      ["departamento","Departamento",["Admisión","Consulta externa","Enfermería","Recursos Humanos"]],
+      ["puesto","Puesto",["Médico","Enfermero(a)","Recepcionista","Auxiliar"]],
+      ["ingreso","Fecha de ingreso laboral","date"]]],
+    ["Contacto y domicilio",contact],
+    ["Identificación",identity]
+  ]
+};
+const capturedProfiles = new WeakMap();
+const months = "2026-12-04";
+const screens = {
+ pacientes:["Pacientes","Fichas de identificación y contacto.","Web",["Paciente","Fecha de nacimiento","Ocupación","Teléfono"],[
+  ["María García López","1992-05-16","Docencia","55 0000 0102"],["Roberto Sánchez Díaz","1979-11-08","Comercio","55 0000 0103"],["Valeria Ortiz Ríos","1988-04-22","Administración","Sin teléfono"]]],
+ citas:["Agenda","Registro de citas por sede, profesional y horario.","Web",["Paciente","Médico","Sede","Fecha y hora","Estado"],[
+  ["María García López","Dra. Elena Rivera","Sede Monclova",months+" 09:00","Confirmada"],["Roberto Sánchez Díaz","Dr. Rubén Luna","Sede Monclova",months+" 12:00","Programada"]]],
+ consultas:["Consultas","Registro de atenciones a partir de una cita.","Diseño",["Paciente","Cita","Médico","Motivo","Estado"],[
+  ["Roberto Sánchez Díaz","CIT-104","Dr. Rubén Luna","Revisión de seguimiento","Concluida"]]],
+ hospitalizacion:["Hospitalización","Estancias, camas y seguimiento de egresos.","Web",["Admisión","Médico","Cama","Ingreso","Egreso"],[
+  ["ADM-120","Dra. Elena Rivera","204-A",months+" 08:20","Sin egreso"],["ADM-121","Dr. Rubén Luna","207-B","2026-12-03 11:45",months+" 07:15"]]],
+ expediente:["Expediente clínico","Consolidación de referencias para la atención.","Diseño",["Expediente","Paciente","Sede","Última atención"],[
+  ["EXP-010","María García López","Sede Monclova","Consulta general"],["EXP-023","Roberto Sánchez Díaz","Sede Monclova","Revisión de seguimiento"]]],
+ laboratorio:["Laboratorio e imagenología","Solicitudes, muestras y resultados por tipo de estudio.","Web parcial",["Paciente","Estudio","Tipo","Solicitud","Estado"],[
+  ["María García López","Biometría hemática","Laboratorio",months,"Pendiente"],["Roberto Sánchez Díaz","Radiografía de tórax","Imagenología",months,"Completado"]]],
+ rh:["Recursos Humanos","Directorio, alta y edición de personal por sede.","Web para personal",["Empleado","Puesto","Departamento","Sede"],[
+  ["Elena Rivera","Médico","Consulta externa","Sede Monclova"],["Sofía Mendoza","Recepcionista","Admisión","Sede Monclova"]]],
+ referencias:["Catálogos generales","Referencias de la ficha y de los formularios clínicos.","Diseño y selectores web",["Catálogo","Valor","Uso","Estado"],[
+  ["Ocupación","Docencia","Ficha de paciente","Activo"],["Ocupación","Comercio","Ficha de paciente","Activo"]]],
+ infra:["Infraestructura","Ubicación y estado operativo de camas y consultorios.","Diseño y selectores web",["Sede","Área","Recurso","Estado"],[
+  ["Sede Monclova","Hospitalización","204-A","Ocupada"],["Sede Monclova","Hospitalización","204-B","Disponible"],["Sede Monclova","Consulta externa","C-03","Operativo"]]],
+ farmacia:["Farmacia","Catálogo de medicamentos y referencias de dispensación.","Web para catálogo",["Medicamento","Nombre genérico","Categoría","Requiere receta"],[
+  ["Paracetamol 500 mg","Paracetamol","Analgésico","No"],["Amoxicilina 500 mg","Amoxicilina","Antibiótico","Sí"]]],
+ insumos:["Insumos y equipamiento","Movimientos de stock y control de equipos.","Diseño",["Insumo o equipo","Ubicación","Actividad","Cantidad"],[
+  ["Guantes de nitrilo","Almacén central","Entrada","120 cajas"],["Monitor de signos vitales","Hospitalización","Mantenimiento","1 equipo"]]],
+ parametros:["Catálogos operativos","Parámetros utilizados en los procesos de la sede.","Diseño",["Parámetro","Valor","Uso","Estado"],[
+  ["Método de pago","Tarjeta","Cobro de factura","Activo"],["Tipo de movimiento","Salida","Control de existencias","Activo"]]],
+ facturacion:["Facturación","Cabeceras de factura y referencias a cuentas de pacientes.","Web para cabecera",["Factura","Cuenta de paciente","Fecha de emisión","Importe"],[
+  ["FAC-102","CTA-186",months,"$1,250.00"],["FAC-103","CTA-207",months,"$680.00"]]],
+ seguridad:["Usuarios y roles","Asignación de acceso por cuenta del motor seleccionado.","Web",["Cuenta","Rol","Estado"],[
+  ["admin.demo","Administrador","Activo"],["doctor.demo","Médico","Activo"],["recepcion.demo","Recepción","Activo"],["enfermeria.demo","Enfermería","Activo"],["paciente.demo","Paciente","Activo"],["rh.demo","Recursos Humanos","Activo"],["caja.demo","Caja","Activo"],["farmacia.demo","Farmacia","Activo"]]],
+ mis:["Mis citas","Agenda de la cuenta de paciente vinculada.","Web",["Fecha y hora","Sede","Estado"],[
+  [months+" 09:00","Sede Monclova","Confirmada"],["2026-12-11 10:15","Sede Monclova","Programada"]]]
+};
+const state={role:null,account:null,screen:"inicio",engine:"SQL Server",message:"",loginError:""};
+const records={"SQL Server":structuredClone(screens),"PostgreSQL":structuredClone(screens)};
+const app=document.querySelector("#app");
+const modal=document.querySelector("#modal");
+const template=(tag,attrs={},contents="")=>`<${tag} ${Object.entries(attrs).map(([k,v])=>`${k}="${esc(v)}"`).join(" ")}>${contents}</${tag}>`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,v=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[v]));
+const button=(title,classes="",data={})=>template("button",{class:`btn ${classes}`,type:"button",...data},esc(title));
+const brand='<div class="brand"><span class="mark" aria-hidden="true">+</span><span>Hospital<span>DB</span></span></div>';
+function login(){
+  app.innerHTML=`<div class="login"><section class="login-splash">${brand}<main><h1>Gestión hospitalaria</h1><p>Acceso a los procesos clínicos, administrativos y de seguridad de HospitalDB.</p></main><svg class="pulse" viewBox="0 0 705 205" aria-hidden="true"><path d="M0 113H212l39-44 46 88 45-139 43 95h320" fill="none" stroke="#82beff" stroke-width="3"/><path d="M0 151H705M0 75H705M100 15V190M210 15V190M320 15V190M430 15V190M540 15V190" fill="none" stroke="#659bd8" opacity=".4"/></svg><footer>Tecnológico Nacional de México · Proyecto Integrador V</footer></section><main class="login-form"><div><h1>Acceso de demostración</h1><p class="muted">Elige un perfil y un motor para recorrer el prototipo.</p></div><form id="login-form"><label>Perfil<select name="role">${Object.entries(roles).map(([id,[name]])=>`<option value="${id}">${name}</option>`).join("")}</select></label><label>Motor simulado<select name="engine"><option>SQL Server</option><option>PostgreSQL</option></select></label><button class="btn primary">Entrar a la demostración</button></form><div class="notice status" role="status">${esc(state.loginError)}</div><small>Datos ficticios. La web operativa solicita usuario y contraseña.</small></main></div>`;
+}
+const titles=key=>screens[key]?.[0]??(key==="conexion"?"Conexión de datos":"Inicio");
+function render(){
+  if(!state.role){login();return;}
+  const [role,allowed]=roles[state.role];
+  app.innerHTML=`<div class="shell"><aside class="nav">${brand}<nav aria-label="Módulos">${state.role!=="paciente"?navButton("inicio"):""}${Object.entries(groups).map(([group,keys])=>{const enabled=keys.filter(key=>allowed.includes(key));return enabled.length?`<h2>${group}</h2>${enabled.map(navButton).join("")}`:"";}).join("")}</nav></aside><div><header class="bar"><div><span class="tag">${esc(state.engine)}</span><span class="mini">${esc(role)}</span></div>${button("Cerrar sesión","",{"data-logout":""})}</header><main class="page"><div role="status" class="notice status">${esc(state.message)}</div><div id="workspace"></div></main></div></div>`;
+  if(state.screen==="inicio"){home(allowed);return;}
+  if(state.screen==="conexion"){connection();return;}
+  list();
+}
+function navButton(key){return template("button",{class:"nav-button",type:"button","data-screen":key,"aria-current":state.screen===key?"page":"false"},esc(titles(key)));}
+function home(allowed){
+  document.querySelector("#workspace").innerHTML=`<header><h1>Panel hospitalario</h1><p class="muted">Accesos del perfil seleccionado</p></header><p class="notice">Prototipo navegable con datos ficticios. Los cambios se conservan en la memoria de esta página.</p><section class="summary">${allowed.map(key=>template("button",{class:"card card-body","data-screen":key},`<h2>${esc(titles(key))}</h2><p class="muted mini">${esc(screens[key]?.[1]??"Seleccionar el motor de la sesión.")}</p>`)).join("")}</section>`;
+}
+function connection(){
+  const target=state.engine==="SQL Server"?"PostgreSQL":"SQL Server";
+  document.querySelector("#workspace").innerHTML=`<header><h1>Conexión de datos</h1><p class="muted">Cambio de motor simulado para la sesión.</p></header><section class="card card-body"><h2>Motor activo</h2><p>${esc(state.engine)}</p><div class="actions" style="margin-top:12px">${button("Usar "+target,"primary",{"data-engine":target})}${button("Simular destino no disponible","",{"data-error":""})}</div></section>`;
+}
+function editable(key){return state.role==="admin"||edit[state.role]?.includes(key);}
+function current(){return records[state.engine][state.screen];}
+function list(){
+  const [title,description,kind,headers]=current();
+  const canEdit=editable(state.screen);
+  document.querySelector("#workspace").innerHTML=`<header><h1>${esc(title)}</h1><p class="muted">${esc(description)}</p></header><section class="card"><div class="card-body workspace-bar"><label>Buscar en el listado<input id="filter" type="search" placeholder="Escribe para filtrar"></label><div class="actions"><span class="tag ${kind==="Web"?"ok":"design"}">${esc(kind)}</span>${canEdit&&state.screen!=="seguridad"?button("Nuevo registro","primary",{"data-new":""}):""}</div></div><div class="overflow"><table><thead><tr>${headers.map(text=>`<th scope="col">${esc(text)}</th>`).join("")}<th scope="col">Acciones</th></tr></thead><tbody id="listing"></tbody></table></div></section>`;
+  drawRows();
+}
+function drawRows(query=""){
+  const rows=state.screen==="mis"&&state.account!=="paciente.demo"?[]:current()[4];
+  const val=query.toLowerCase();
+  document.querySelector("#listing").innerHTML=rows.map((row,index)=>({row,index})).filter(({row})=>row.join(" ").toLowerCase().includes(val)).map(({row,index})=>`<tr>${row.map(value=>`<td>${esc(value)}</td>`).join("")}<td><div class="actions">${button("Ver","",{"data-view":index})}${editable(state.screen)&&(state.screen!=="seguridad"||row[0]!==state.account)?button(state.screen==="seguridad"?"Cambiar rol":"Editar","",{"data-edit":index}):""}</div></td></tr>`).join("")||`<tr><td colspan="${current()[3].length+1}">Sin registros para la búsqueda.</td></tr>`;
+}
+function profileForm(title,row,index,action){
+  const [nombre,paterno,materno]=String(row[0]??"").split(" ");
+  const listFields=state.screen==="pacientes"
+    ? {nacimiento:row[1],ocupacion:row[2],telefono:row[3]}
+    : {puesto:row[1],departamento:row[2],sede:row[3]};
+  const values=capturedProfiles.get(row)??{nombre,paterno,materno,...listFields};
+  const sections=profileFields[state.screen].map(([section,fields])=>{
+    const controls=fields.map(([key,label,type,max,required])=>{
+      const value=values[key]??"";
+      const attrs={name:key,...(required?{required:""}:{})};
+      const control=Array.isArray(type)
+        ? template("select",attrs,template("option",{value:""},required?"Seleccionar":"Sin asignar")+
+          type.map(option=>template("option",option===value?{selected:""}:{},esc(option))).join(""))
+        : template("input",{...attrs,type,value,...(max?{maxlength:max}:{})});
+      return template("label",{},esc(label)+(required?" *":"")+control);
+    }).join("");
+    return template("fieldset",{},template("legend",{},esc(section))+template("div",{class:"fields"},controls));
+  }).join("");
+  return template("form",{id:"record-form",class:"profile-fields","data-index":index,"data-mode":"perfil"},
+    template("h2",{},action==="new"?"Nuevo registro":"Editar registro")+
+    template("p",{class:"muted"},esc(title+" · "+state.engine+" · Prototipo"))+sections+
+    template("div",{class:"actions"},button("Cancelar","",{"data-close":""})+
+      template("button",{class:"btn primary"},"Guardar registro")));
+}
+function openRecord(index,action){
+  const [title,,,headers,rows]=current();
+  const row=rows[index]??[];
+  if(action==="view"){
+    modal.innerHTML=`<h2>${esc(title)}</h2><dl>${headers.map((key,i)=>`<dt>${esc(key)}</dt><dd>${esc(row[i])}</dd>`).join("")}</dl>${button("Cerrar","",{"data-close":""})}`;
+  } else if(state.screen==="seguridad"){
+    modal.innerHTML=`<form id="record-form" data-index="${index}" data-mode="rol"><h2>Reasignar rol</h2><p class="muted">Cuenta ${esc(row[0])} en ${esc(state.engine)}</p><label>Rol<select name="rol">${Object.values(roles).map(([role])=>`<option value="${esc(role)}" ${row[1]===role?"selected":""}>${esc(role)}</option>`).join("")}<option>Sin rol asignado</option></select></label><div class="actions">${button("Cancelar","",{"data-close":""})}<button class="btn primary">Guardar rol</button></div></form>`;
+  } else if(profileFields[state.screen]){
+    modal.innerHTML=profileForm(title,row,index,action);
+  }else{
+    modal.innerHTML=`<form id="record-form" data-index="${index}" data-mode="fila"><h2>${action==="new"?"Nuevo registro":"Editar registro"}</h2><p class="muted">${esc(title)} · ${esc(state.engine)}</p><div class="fields">${headers.map((key,i)=>`<label>${esc(key)}<input name="campo-${i}" value="${esc(row[i])}" ${i===0?"required":""}></label>`).join("")}</div><div class="actions">${button("Cancelar","",{"data-close":""})}<button class="btn primary">Guardar en simulación</button></div></form>`;
+  }
+  modal.showModal();
+}
+document.addEventListener("input",e=>{if(e.target.id==="filter")drawRows(e.target.value);});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const {dataset:d}=b;
+  if("screen" in d){state.screen=d.screen;state.message="";render();}
+  else if("logout" in d){state.role=null;state.account=null;state.message="";state.loginError="";render();}
+  else if("engine" in d){state.engine=d.engine;state.message="Se cambió el motor simulado a "+d.engine+".";render();}
+  else if("error" in d){state.message="El destino simulado no está disponible. Se conserva "+state.engine+".";render();}
+  else if("new" in d)openRecord(-1,"new");
+  else if("view" in d)openRecord(Number(d.view),"view");
+  else if("edit" in d)openRecord(Number(d.edit),"edit");
+  else if("close" in d)modal.close();
+});
+document.addEventListener("submit",e=>{
+  const form=e.target;
+  if(form.id==="login-form"){
+    e.preventDefault();
+    const f=new FormData(form);
+    const profile=f.get("role"), engine=f.get("engine");
+    const account=records[engine].seguridad[4].find(row=>row[0]===profile+".demo");
+    const assigned=Object.keys(roles).find(key=>roles[key][0]===account?.[1]);
+    if(!assigned){
+      state.loginError="La cuenta de demostración ya no tiene un rol asignado.";
+      render();
+      return;
+    }
+    state.role=assigned;state.account=account[0];state.engine=engine;state.loginError="";
+    state.screen=state.role==="paciente"?"mis":"inicio";
+    render();
+  }else if(form.id==="record-form"){
+    e.preventDefault();
+    const f=new FormData(form), rows=current()[4], index=Number(form.dataset.index);
+    if(form.dataset.mode==="rol"){rows[index][1]=f.get("rol");}
+    else if(form.dataset.mode==="perfil"){
+      const values=Object.fromEntries([...f].map(([key,value])=>[key,String(value).trim()]));
+      const name=[values.nombre,values.paterno,values.materno].filter(Boolean).join(" ");
+      const columns=state.screen==="pacientes" ? ["nacimiento","ocupacion","telefono"] : ["puesto","departamento","sede"];
+      const row=[name,...columns.map(key=>values[key]||"Sin asignar")];
+      capturedProfiles.set(row,values);
+      if(index<0)rows.unshift(row);else rows[index]=row;
+    }else{
+      const row=current()[3].map((_,i)=>String(f.get("campo-"+i)).trim()||"Sin registrar");
+      if(index<0)rows.unshift(row);else rows[index]=row;
+    }
+    modal.close();state.message="Cambio guardado en "+state.engine+" dentro del prototipo.";render();
+  }
+});
+render();
+</script>
+</body>
+</html>

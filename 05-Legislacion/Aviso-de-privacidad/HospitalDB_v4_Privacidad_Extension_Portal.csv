@@ -1,0 +1,3 @@
+﻿esquema,tabla,atributo,clasificacion,finalidad,medida_documentada,evidencia
+dbo,usuarios,paciente_portal_id,DP-V. Dato personal indirecto o vinculado.,Relacionar la cuenta con la ficha y limitar Mis citas al paciente autenticado.,Consultar el vínculo en el servidor y restringir su administración a perfiles autorizados.,AccessSetup.cs y Pages/Patient.cshtml.cs
+dbo,usuarios,suspendido,DP-V. Estado de acceso vinculado a una persona.,Registrar la suspensión de la cuenta y controlar su acceso.,Aplicar permisos de administración y validar el estado de la cuenta en el acceso.,AccountSuspension.cs y AccessStore.cs

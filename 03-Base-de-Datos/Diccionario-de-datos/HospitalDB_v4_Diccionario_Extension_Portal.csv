@@ -1,0 +1,3 @@
+﻿esquema,tabla,atributo,sql_server,postgresql,nulable,valor_predeterminado,restricciones,descripcion,fuente
+dbo,usuarios,paciente_portal_id,INT,integer,Sí,NULL,FK a dbo.pacientes(paciente_id). Índice único para valores no nulos.,Vínculo entre la cuenta del portal y una ficha de paciente para consultar sus propias citas.,HospitalDB.Web/Data/AccessSetup.cs
+dbo,usuarios,suspendido,BIT,boolean,No,0 / FALSE,CHECK: activo = falso O suspendido = falso.,Distingue la suspensión de la cuenta de su baja y bloquea el acceso mientras siga suspendida.,HospitalDB.Web/Data/AccountSuspension.cs
