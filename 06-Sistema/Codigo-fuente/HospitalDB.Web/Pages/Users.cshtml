@@ -1,0 +1,159 @@
+@page "/usuarios"
+@model UsersModel
+@{ ViewData["Title"] = "Usuarios y roles"; ViewData["Section"] = "usuarios"; }
+<header class="page-header">
+    <div><h1>Usuarios y roles</h1><p>Gestiona los accesos de las cuentas de @DatabaseConnections.Name(Model.Engine).</p></div>
+    <a class="button" asp-page="/Users" asp-route-inactivos="@(!Model.Inactive ? "true" : null)">@(Model.Inactive ? "Ver activas" : "Ver suspendidas y bajas")</a>
+</header>
+@if (Model.Message is { } message)
+{
+    <div class="notice @(Model.Error ? "notice-error" : "notice-ok")" role="status">@message</div>
+}
+@if (!Model.SuspensionAvailable && Model.Roles.Count > 0)
+{
+    <div class="notice">Para habilitar la suspensión en esta base, ejecuta <code>preparar-permisos @Model.Engine</code> según el README.</div>
+}
+@if (!Model.Inactive && Model.Roles.Count > 0)
+{
+    <details class="panel panel-form new-account" open="@(Model.CreateError is not null)">
+        <summary class="button primary">Nueva cuenta</summary>
+        <form method="post" asp-page-handler="Create" class="edit-form">
+            <input type="hidden" name="motor" value="@Model.Engine" />
+            @if (Model.CreateError is { } createError)
+            {
+                <p class="notice notice-error span-all" role="alert">@createError</p>
+            }
+            <p class="form-hint span-all">Para una cuenta de paciente, selecciona el rol Paciente y vincula su expediente. En una cuenta de personal puedes elegir el empleado correspondiente.</p>
+            <div class="edit-field">
+                <label for="new-user">Nombre de usuario *</label>
+                <input name="nombre" id="new-user" value="@Model.Draft.Name" maxlength="50" pattern="[A-Za-z0-9._\-]{3,50}" autocomplete="off" required />
+            </div>
+            <div class="edit-field">
+                <label for="new-role">Rol inicial *</label>
+                <select name="rol" id="new-role" required>
+                    <option value="">Selecciona un rol</option>
+                    @foreach (var role in Model.Roles.Where(role => Model.People.PatientLinksAvailable || !role.Name.Equals(WebAccess.PatientRole, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        <option value="@role.Id" selected="@(Model.Draft.RoleId == role.Id)">@role.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="edit-field">
+                <label for="new-email">Correo electrónico</label>
+                <input name="correo" type="email" id="new-email" value="@Model.Draft.Email" maxlength="150" autocomplete="off" />
+            </div>
+            <div class="edit-field">
+                <label for="new-employee">Empleado vinculado</label>
+                <select name="empleadoId" id="new-employee">
+                    <option value="">Sin vincular</option>
+                    @foreach (var person in Model.People.Employees)
+                    {
+                        <option value="@person.Id" selected="@(Model.Draft.EmployeeId == person.Id)">@person.Name (#@person.Id)</option>
+                    }
+                </select>
+            </div>
+            @if (Model.People.PatientLinksAvailable)
+            {
+                <div class="edit-field">
+                    <label for="new-patient">Paciente vinculado</label>
+                    <select name="pacienteId" id="new-patient">
+                        <option value="">Sin vincular</option>
+                        @foreach (var person in Model.People.Patients)
+                        {
+                            <option value="@person.Id" selected="@(Model.Draft.PatientId == person.Id)">@person.Name (#@person.Id)</option>
+                        }
+                    </select>
+                </div>
+            }
+            else
+            {
+                <p class="form-hint span-all">Para habilitar las cuentas de pacientes, ejecuta <code>preparar-permisos @Model.Engine</code> en esta base.</p>
+            }
+            <div class="edit-field">
+                <label for="new-password">Contraseña temporal *</label>
+                <input name="clave" type="password" id="new-password" autocomplete="new-password" minlength="12" required />
+            </div>
+            <div class="edit-field">
+                <label for="new-confirm">Confirma la contraseña temporal *</label>
+                <input name="confirmar" type="password" id="new-confirm" autocomplete="new-password" minlength="12" required />
+            </div>
+            <div class="span-all"><button class="button primary" type="submit">Crear cuenta</button></div>
+        </form>
+    </details>
+}
+<section class="panel">
+    @{ var heading = Model.Inactive ? "Cuentas suspendidas y bajas" : "Cuentas activas"; }
+    <div class="panel-header"><h2>@heading</h2></div>
+    @if (Model.Users.Count == 0) { <p class="empty">No hay cuentas para mostrar.</p> }
+    else
+    {
+        <div class="data-scroll" tabindex="0" role="region" aria-label="@heading">
+            <table>
+                <thead><tr><th scope="col">Usuario</th><th scope="col">Tipo</th><th scope="col">Rol actual</th><th scope="col">Correo</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+                <tbody>
+                    @foreach (var account in Model.Users)
+                    {
+                        <tr>
+                            <td class="patient-name">@account.Name</td><td>@account.Kind</td><td>@account.Role</td>
+                            <td>@(account.Email ?? "Sin registrar")</td>
+                            <td>
+                                <span class="pill" data-status="@account.State.ToString().ToLowerInvariant()">
+                                    @(account.State switch { AccountState.Active => "Activa", AccountState.Suspended => "Suspendida", _ => "Baja" })
+                                </span>
+                            </td>
+                            <td>
+                                @if (account.Id == User.UserId())
+                                {
+                                    <span>Tu cuenta</span>
+                                }
+                                else
+                                {
+                                    @if (!Model.Inactive)
+                                    {
+                                        <form method="post" class="role-form">
+                                            <input type="hidden" name="id" value="@account.Id" />
+                                            <input type="hidden" name="anterior" value="@account.RoleId" />
+                                            <input type="hidden" name="motor" value="@Model.Engine" />
+                                            <select name="nuevo" aria-label="Nuevo rol de @account.Name">
+                                                <option value="" selected="@(account.RoleId is null)">Sin rol</option>
+                                                @foreach (var role in Model.Roles)
+                                                {
+                                                    <option value="@role.Id" selected="@(role.Id == account.RoleId)">@role.Name</option>
+                                                }
+                                            </select>
+                                            <button class="button" type="submit">Guardar</button>
+                                        </form>
+                                    }
+                                    <details class="account-status">
+                                        <summary class="text-link">Cambiar estado</summary>
+                                        <form method="post" asp-page-handler="Status" class="stack-form">
+                                            <input type="hidden" name="id" value="@account.Id" />
+                                            <input type="hidden" name="motor" value="@Model.Engine" />
+                                            <input type="hidden" name="anterior" value="@account.State" />
+                                            <input type="hidden" name="version" value="@account.Version" />
+                                            <p>Cambiar el acceso de <strong>@account.Name</strong>.</p>
+                                            <div class="form-actions">
+                                                @if (account.State != AccountState.Active)
+                                                {
+                                                    <button class="button primary" type="submit" name="nuevo" value="Active">Reactivar</button>
+                                                }
+                                                @if (account.State == AccountState.Active && Model.SuspensionAvailable)
+                                                {
+                                                    <button class="button" type="submit" name="nuevo" value="Suspended">Suspender</button>
+                                                }
+                                                @if (account.State != AccountState.Deactivated)
+                                                {
+                                                    <button class="button danger" type="submit" name="nuevo" value="Deactivated">Dar de baja</button>
+                                                }
+                                            </div>
+                                        </form>
+                                    </details>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

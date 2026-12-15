@@ -1,0 +1,29 @@
+@page "/modulos/{module}/estado/{id:int}"
+@model RecordStatusModel
+@{
+    var title = Model.Reactivate ? "Reactivar registro" : "Dar de baja registro";
+    ViewData["Title"] = title;
+    ViewData["Section"] = Model.Section.Key;
+}
+<header class="page-header">
+    <div><h1>@title</h1><p>@Model.Section.Title · @DatabaseConnections.Name(Model.Engine)</p></div>
+</header>
+<section class="panel panel-form">
+    <p>@(Model.Reactivate ? "El registro volverá al listado de activos." : "El registro saldrá del listado de activos. Su historial se conserva.")</p>
+    <dl class="record-summary">
+        @for (var i = 0; i < Model.Section.Columns.Count; i++)
+        {
+            <div>
+                <dt>@Model.Section.Columns[i].Heading</dt>
+                <dd>@Model.Record.Values[i]</dd>
+            </div>
+        }
+    </dl>
+    <form method="post" class="form-actions">
+        <input type="hidden" name="motor" value="@Model.Engine" />
+        <input type="hidden" name="reactivar" value="@(Model.Reactivate ? "true" : "false")" />
+        <input type="hidden" name="version" value="@Model.Record.Version" />
+        <button type="submit" class="button @(Model.Reactivate ? "primary" : "danger")">@title</button>
+        <a class="button" asp-page="/Records" asp-route-module="@Model.Section.Key" asp-route-inactivos="@(Model.Reactivate ? "true" : null)">Cancelar</a>
+    </form>
+</section>

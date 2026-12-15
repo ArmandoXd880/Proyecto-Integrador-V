@@ -1,0 +1,102 @@
+@{
+    var title = ViewData["Title"]?.ToString() ?? "Vista general";
+    var section = ViewData["Section"]?.ToString() ?? "";
+    var engine = DatabaseConnections.Name(DatabaseConnections.Current(User));
+}
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@title · HospitalDB</title>
+    <link rel="icon" type="image/png" href="~/favicon.png" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a href="#content" class="skip-link">Ir al contenido</a>
+    <div class="shell" id="portal-shell">
+        <aside class="sidebar" id="portal-sidebar">
+            <a class="brand" asp-page="/Index" aria-label="Inicio de HospitalDB">
+                <partial name="_Brand" />
+            </a>
+            <nav aria-label="Navegación principal">
+                <a class="nav-link @(section == "inicio" ? "active" : "")" aria-label="@(User.IsInRole(WebAccess.PatientRole) ? "Mis citas" : "Panel de control")"
+                   aria-current="@(section == "inicio" ? "page" : null)" asp-page="/Index">
+                    <partial name="_Icon" model='@("inicio")' /> <span>@(User.IsInRole(WebAccess.PatientRole) ? "Mis citas" : "Panel de control")</span>
+                </a>
+                @if (!User.IsInRole(WebAccess.PatientRole))
+                {
+                    <div class="nav-label">Operación</div>
+                }
+                @foreach (var item in Modules.All.Where(item => User.Can(WebAccess.Read(item.Key))))
+                {
+                    <a class="nav-link @(section == item.Key ? "active" : "")"
+                       aria-current="@(section == item.Key ? "page" : null)" asp-page="/Records" asp-route-module="@item.Key" aria-label="@item.Title" title="@item.Title">
+                        <partial name="_Icon" model="item.Key" /> <span>@item.Title</span>
+                    </a>
+                }
+                @if (User.Can(WebAccess.ManageRoles) || User.Can(WebAccess.SwitchEngine))
+                {
+                    <div class="nav-label">Sistema</div>
+                }
+                @if (User.Can(WebAccess.ManageRoles))
+                {
+                    <a class="nav-link @(section == "usuarios" ? "active" : "")" asp-page="/Users" aria-label="Usuarios y roles" title="Usuarios y roles">
+                        <partial name="_Icon" model='@("pacientes")' /> <span>Usuarios y roles</span>
+                    </a>
+                }
+                @if (User.Can(WebAccess.SwitchEngine))
+                {
+                    <a class="nav-link @(section == "conexion" ? "active" : "")" asp-page="/Connection" aria-label="Conexión de datos" title="Conexión de datos">
+                        <partial name="_Icon" model='@("conexion")' /> <span>Conexión de datos</span>
+                    </a>
+                }
+            </nav>
+            <div class="sidebar-footer">
+                @if (User.Can(WebAccess.SwitchEngine))
+                {
+                    <a class="sidebar-engine" asp-page="/Connection" title="Cambiar motor">
+                        <span class="switch-icon"><partial name="_Icon" model='@("conexion")' /></span>
+                        <span class="switch-copy"><strong>Cambiar motor</strong><small>@engine</small></span>
+                    </a>
+                }
+                <span class="environment">Entorno académico</span>
+            </div>
+        </aside>
+        <div class="workspace">
+            <header class="topbar">
+                <div class="topbar-start">
+                    <button class="icon-button sidebar-toggle" type="button" aria-controls="portal-sidebar" aria-expanded="true" aria-label="Contraer navegación">
+                        <partial name="_Icon" model='@("menu")' />
+                    </button>
+                    <span class="breadcrumb"><a asp-page="/Index">HospitalDB</a><span aria-hidden="true">/</span><strong>@title</strong></span>
+                </div>
+                <div class="account-bar">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        @if (User.Can(WebAccess.SwitchEngine))
+                        {
+                            <a class="engine-chip" asp-page="/Connection"><partial name="_Icon" model='@("conexion")' /> <span>@engine</span></a>
+                        }
+                        else
+                        {
+                            <span class="engine-chip"><partial name="_Icon" model='@("conexion")' /> <span>@engine</span></span>
+                        }
+                        <details class="account-menu">
+                            <summary><span class="account-avatar">@User.Identity.Name?.FirstOrDefault().ToString().ToUpperInvariant()</span><span><strong>@User.Identity.Name</strong><small>@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</small></span></summary>
+                            <div class="account-actions">
+                                <a class="button" asp-page="/Password">Cambiar contraseña</a>
+                                <form method="post" asp-page="/Logout"><button type="submit" class="button">Cerrar sesión</button></form>
+                            </div>
+                        </details>
+                    }
+                </div>
+            </header>
+            <main class="main" id="content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script src="~/js/interfaz.js" asp-append-version="true" defer></script>
+</body>
+</html>

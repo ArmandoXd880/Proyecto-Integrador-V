@@ -1,0 +1,79 @@
+@page "/modulos/{module}"
+@model RecordsModel
+@{
+    ViewData["Title"] = Model.Section.Title;
+    ViewData["Section"] = Model.Section.Key;
+    var canEdit = !Model.Inactive && User.Can(WebAccess.Edit(Model.Section.Key));
+    var canManage = User.Can(WebAccess.ManageRoles);
+}
+<header class="page-header">
+    <div>
+        <h1>@Model.Section.Title</h1>
+        <p>@Model.Section.Description</p>
+    </div>
+    <div class="form-actions">
+        @if (canManage)
+        {
+            <a class="button" asp-page="/Records" asp-route-module="@Model.Section.Key" asp-route-inactivos="@(!Model.Inactive ? "true" : null)">@(Model.Inactive ? "Ver activos" : "Ver inactivos")</a>
+        }
+        @if (!Model.Inactive && User.Can(WebAccess.Create(Model.Section.Key)))
+        {
+            <a class="button primary" asp-page="/EditRecord" asp-route-module="@Model.Section.Key"><partial name="_Icon" model='@("plus")' />Nuevo registro</a>
+        }
+    </div>
+</header>
+@if (TempData["RegistroAviso"] is string message)
+{
+    <div class="notice" role="status">@message</div>
+}
+@if (Model.Result is not { } result)
+{
+    <partial name="_Unavailable" />
+}
+else
+{
+    <section class="panel">
+        <div class="panel-header results-header">
+            <h2>@(Model.Inactive ? "Registros inactivos" : "Registros activos")</h2>
+            <form class="search-form" method="get" action="@Url.Page("/Records", new { module = Model.Section.Key })">
+                @if (Model.Inactive) { <input type="hidden" name="inactivos" value="true" /> }
+                <label class="search-field">
+                    <partial name="_Icon" model='@("search")' />
+                    <span class="sr-only">Buscar por @Model.Section.SearchHint</span>
+                    <input type="search" name="buscar" value="@Model.Search" maxlength="120" placeholder="@Model.Section.SearchHint" />
+                </label>
+                <button type="submit" class="button primary">Buscar</button>
+                @if (Model.Search.Length > 0)
+                {
+                    <a class="button" asp-page="/Records" asp-route-module="@Model.Section.Key" asp-route-inactivos="@(Model.Inactive ? "true" : null)">Limpiar</a>
+                }
+            </form>
+        </div>
+        <div id="listado-vivo">
+        @if (result.Rows.Count == 0)
+        {
+            <p class="empty">@(Model.Search.Length > 0 ? "No hay coincidencias para esta búsqueda." : "No hay registros para mostrar.")</p>
+        }
+        else
+        {
+            <partial name="_Grid" model="(Model.Section.Columns, result.Rows, Model.Section.Key, canEdit, canManage, Model.Inactive)" />
+        }
+        <footer class="results-footer">
+            <span>Página @Model.CurrentPage · @result.Rows.Count registros</span>
+            <nav aria-label="Paginación">
+                @if (Model.CurrentPage > 1)
+                {
+                    <a class="button" asp-page="/Records" asp-route-module="@Model.Section.Key" asp-route-buscar="@Model.Search"
+                       asp-route-inactivos="@(Model.Inactive ? "true" : null)" asp-route-pagina="@(Model.CurrentPage - 1)">Anterior</a>
+                }
+                @if (result.HasMore)
+                {
+                    <a class="button" asp-page="/Records" asp-route-module="@Model.Section.Key" asp-route-buscar="@Model.Search"
+                       asp-route-inactivos="@(Model.Inactive ? "true" : null)" asp-route-pagina="@(Model.CurrentPage + 1)">Siguiente</a>
+                }
+            </nav>
+        </footer>
+        </div>
+    </section>
+    <script src="~/js/listado.js" asp-append-version="true" defer></script>
+}

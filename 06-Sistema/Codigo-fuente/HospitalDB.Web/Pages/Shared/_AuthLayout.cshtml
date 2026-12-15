@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · HospitalDB</title>
+    <link rel="icon" type="image/png" href="~/favicon.png" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="login-shell">
+        <aside class="login-banner" aria-label="HospitalDB">
+            <div class="brand"><partial name="_Brand" /></div>
+            <div class="login-hero-copy">
+                <span class="eyebrow">Portal del personal</span>
+                <p class="login-headline">Gestión hospitalaria, desde un solo lugar.</p>
+                <span class="login-chip"><partial name="_Icon" model='@("lock")' /> Uso interno · Acceso por perfiles</span>
+            </div>
+            <partial name="_HeroGraphic" />
+            <div class="login-footer"><strong>Tecnológico Nacional de México</strong><span>Ingeniería Informática · Proyecto Integrador V</span></div>
+        </aside>
+        <div class="login-content">@RenderBody()</div>
+    </main>
+    <script src="~/js/interfaz.js" asp-append-version="true" defer></script>
+</body>
+</html>

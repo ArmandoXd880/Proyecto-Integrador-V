@@ -1,0 +1,68 @@
+@page "/conexion"
+@model ConnectionModel
+@{
+    ViewData["Title"] = "Conexión de datos";
+    ViewData["Section"] = "conexion";
+}
+<header class="page-header">
+    <div>
+        <h1>Conexión de datos</h1>
+        <p>Selecciona el motor que consultará el portal durante esta sesión.</p>
+    </div>
+</header>
+@if (Model.Feedback is { } feedback)
+{
+    <div class="notice @(Model.FeedbackError ? "notice-error" : "notice-ok")" role="status">@feedback</div>
+}
+<div class="engine-grid">
+    @foreach (var engine in Enum.GetValues<DatabaseEngine>())
+    {
+        var active = engine == Model.ActiveEngine;
+        var configured = Model.ConfigurationAvailable(engine);
+        <section class="panel engine-card @(active ? "engine-active" : "")">
+            <div class="engine-card-top">
+                <span class="icon-tile"><partial name="_Icon" model='@("conexion")' /></span>
+                @if (active)
+                {
+                    <span class="pill" data-status="completada">Motor activo</span>
+                }
+            </div>
+            <h2>@DatabaseConnections.Name(engine)</h2>
+            @if (!configured)
+            {
+                <p>Agrega la cadena de conexión en los secretos del proyecto HospitalDB.Web para habilitar este motor.</p>
+            }
+            else if (active && Model.ActiveConnection is { } connection)
+            {
+                <p>Base activa <strong>@connection.Database</strong></p>
+                <p>Versión del motor @connection.ServerVersion</p>
+            }
+            else if (active)
+            {
+                <p>Conexión no disponible. Revisa la instancia y el esquema de HospitalDB.</p>
+            }
+            else
+            {
+                <p>Configurado. La conexión se verifica al seleccionarlo.</p>
+            }
+            @if (configured)
+            {
+                <form method="post" asp-page-handler="Select" class="stack-form switch-form">
+                    <input type="hidden" name="motor" value="@engine" />
+                    @if (!active)
+                    {
+                        <label for="nombre-@engine">Usuario del portal en @DatabaseConnections.Name(engine)</label>
+                        <input name="nombre" id="nombre-@engine" value="@User.Identity?.Name" autocomplete="username" required maxlength="50" />
+                        <label for="clave-@engine">Contraseña del portal</label>
+                        <input name="clave" id="clave-@engine" autocomplete="current-password" type="password" required />
+                    }
+                    <button class="button @(active ? "" : "primary")" type="submit">@(active ? "Verificar de nuevo" : "Usar este motor")</button>
+                </form>
+            }
+            else
+            {
+                <button class="button" type="button" disabled>Sin configurar</button>
+            }
+        </section>
+    }
+</div>

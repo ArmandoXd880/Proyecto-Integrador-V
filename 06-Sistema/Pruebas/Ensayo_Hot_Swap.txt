@@ -1,0 +1,14 @@
+ENSAYO DE MUESTRAS DISTINTAS
+
+SQL Server 2022 Express: HospitalDB_Demo_SQL, Red Sierra.
+PostgreSQL 17: hospitaldb_normalizada.
+
+Se comprobó que las 112 tablas tienen registros en los dos motores, con
+rangos disjuntos de claves. En la sesión de administración se pasó de SQL
+Server a PostgreSQL y de regreso a SQL Server. Cambiaron los registros de
+Pacientes, Citas, Hospitalización, Laboratorio, Farmacia, Facturación y
+Recursos Humanos. Las diez consultas se ejecutaron en ambos motores.
+Al abrir la base anterior en SQL Server se conservó el paciente de ensayo.
+
+Las salidas de Q01–Q10 corresponden a las bases de ensayo. La cantidad de
+pacientes de PostgreSQL incluye registros capturados en ensayos anteriores.

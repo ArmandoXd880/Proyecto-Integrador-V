@@ -1,0 +1,34 @@
+@page "/mis-citas"
+@model PatientModel
+@{ ViewData["Title"] = "Mis citas"; ViewData["Section"] = "inicio"; }
+
+<header class="page-header">
+    <div><h1>Mis citas</h1>@if (Model.PatientName is { } name) { <p>@name</p> }</div>
+</header>
+@if (Model.PatientName is null)
+{
+    <div class="notice">Tu cuenta necesita un expediente de paciente activo. Solicita la vinculación a la administración.</div>
+}
+else
+{
+    <section class="panel">
+    @if (Model.Appointments.Count == 0)
+    {
+        <div class="panel-header">Todavía no tienes citas registradas.</div>
+    }
+    else
+    {
+        <div class="data-scroll" tabindex="0" role="region" aria-label="Mis citas registradas">
+            <table>
+                <thead><tr><th scope="col">Fecha y hora</th><th scope="col">Hospital</th><th scope="col">Estado</th></tr></thead>
+                <tbody>
+                @foreach (var appointment in Model.Appointments)
+                {
+                    <tr><td>@appointment.Date.ToString("dd/MM/yyyy HH:mm")</td><td>@appointment.Hospital</td><td>@appointment.Status</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    </section>
+}

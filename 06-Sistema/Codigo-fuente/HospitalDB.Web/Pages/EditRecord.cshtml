@@ -1,0 +1,70 @@
+@page "/modulos/{module}/registro/{id:int?}"
+@using System.Data
+@model EditRecordModel
+@{
+    var title = Model.RowId is null ? "Nuevo registro" : "Editar registro";
+    ViewData["Title"] = title;
+    ViewData["Section"] = Model.Section.Key;
+}
+<header class="page-header"><div><h1>@title</h1><p>@Model.Section.Title · @DatabaseConnections.Name(Model.Engine)</p></div>
+    <a class="button" asp-page="/Records" asp-route-module="@Model.Section.Key">Volver al listado</a>
+</header>
+<section class="panel panel-form">
+    <form method="post" class="edit-form">
+        <div asp-validation-summary="ModelOnly" class="form-errors span-all" role="status"></div>
+        <p class="span-all form-hint">Completa los campos marcados con *. Los demás pueden quedar sin registrar.</p>
+        <input asp-for="Version" type="hidden" />
+        <input asp-for="Motor" type="hidden" />
+        @foreach (var field in Model.Form.Fields)
+        {
+            var value = Model.DisplayValue(field.Key);
+            var locked = field.CreateOnly && Model.RowId is not null;
+            @if (field.Group is not null)
+            {
+                <h2 class="span-all form-heading">@field.Group</h2>
+            }
+            <div class="edit-field">
+                <label for="@field.Key">@field.Label @if(field.Required){<span aria-hidden="true">*</span>}</label>
+                @if (Model.Choices.TryGetValue(field.Key, out var choices))
+                {
+                    <select name="Values[@field.Key]" id="@field.Key" required="@field.Required" disabled="@locked">
+                        <option value="">@(field.Required ? "Selecciona una opción" : "Sin registrar")</option>
+                        @if (value.Length > 0 && Model.IsOriginal(field.Key, value) && choices.All(option => option.Value != value))
+                        {
+                            <option value="@value" selected>Valor actual (@value)</option>
+                        }
+                        @foreach (var option in choices)
+                        {
+                            <option value="@option.Value" selected="@(option.Value == value)">@option.Label</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    var inputType = field.Type switch
+                    {
+                        DbType.Date => "date",
+                        DbType.DateTime2 => "datetime-local",
+                        DbType.Int32 or DbType.Decimal => "number",
+                        _ => field.Key switch { "correo" => "email", "telefono" => "tel", _ => "text" }
+                    };
+                    @if (field.MaxLength >= 250)
+                    {
+                        <textarea name="Values[@field.Key]" id="@field.Key" maxlength="@field.MaxLength" rows="3">@value</textarea>
+                    }
+                    else
+                    {
+                        <input name="Values[@field.Key]" id="@field.Key" type="@inputType" value="@value" required="@field.Required"
+                            maxlength="@(field.MaxLength > 0 ? field.MaxLength.ToString() : null)"
+                            step="@(field.Type == DbType.Decimal ? "0.01" : field.Type == DbType.DateTime2 ? "any" : null)"
+                            min="@(field.Type == DbType.Decimal ? "0" : field.Type == DbType.Int32 ? "1" : null)" />
+                    }
+                }
+            </div>
+        }
+        <div class="span-all form-actions">
+            <button class="button primary" type="submit">Guardar registro</button>
+            <a class="button" asp-page="/Records" asp-route-module="@Model.Section.Key">Cancelar</a>
+        </div>
+    </form>
+</section>

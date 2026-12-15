@@ -1,0 +1,25 @@
+@page "/acceso"
+@model LoginModel
+@{ Layout = "_AuthLayout"; ViewData["Title"] = "Iniciar sesión"; }
+<section class="login-form">
+    <h1>Iniciar sesión</h1>
+    <p>Accede a tu espacio de trabajo en HospitalDB.</p>
+    <form method="post" class="stack-form">
+        <div asp-validation-summary="ModelOnly" role="status" class="form-errors"></div>
+        <label for="Nombre">Usuario</label>
+        <div class="login-input">
+            <partial name="_Icon" model='@("user")' />
+            <input asp-for="Nombre" placeholder="Nombre de usuario" autocomplete="username" required maxlength="50" />
+        </div>
+        <label for="clave">Contraseña</label>
+        <div class="login-input">
+            <partial name="_Icon" model='@("lock")' />
+            <input id="clave" name="clave" placeholder="Ingresa tu contraseña" type="password" autocomplete="current-password" required />
+            <button class="icon-button password-toggle" type="button" aria-controls="clave" aria-label="Mostrar contraseña" hidden>
+                <partial name="_Icon" model='@("eye")' />
+            </button>
+        </div>
+        <input asp-for="ReturnUrl" type="hidden" />
+        <button class="button primary" type="submit">Iniciar sesión <partial name="_Icon" model='@("arrow")' /></button>
+    </form>
+</section>

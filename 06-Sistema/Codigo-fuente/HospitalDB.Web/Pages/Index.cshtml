@@ -1,0 +1,109 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Vista general";
+    ViewData["Section"] = "inicio";
+}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Panel de control</span>
+        <h1>Resumen hospitalario</h1>
+        <p>Consulta la actividad de los módulos a los que tienes acceso.</p>
+    </div>
+    <div class="page-actions">
+        @if (User.Can(WebAccess.Read("citas")) && User.Can(WebAccess.Create("citas")))
+        {
+            <a class="button primary" asp-page="/EditRecord" asp-route-module="citas">
+                <partial name="_Icon" model='@("plus")' />Nueva cita
+            </a>
+        }
+    </div>
+</header>
+
+@if (Model.Overview is not { } overview)
+{
+    <partial name="_Unavailable" />
+}
+else
+{
+    <section class="welcome-banner" aria-label="Resumen de la sesión">
+        <partial name="_HeroGraphic" />
+        <div class="welcome-content">
+            <span class="live-label"><span></span>Conexión activa · @DatabaseConnections.Name(DatabaseConnections.Current(User))</span>
+            <h2>Hola, @User.Identity?.Name</h2>
+            <p>@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</p>
+        </div>
+    </section>
+    @if (overview.Metrics.Count == 0)
+    {
+        <div class="notice">Tu cuenta no tiene módulos asignados. Solicita acceso a la administración.</div>
+    }
+    else
+    {
+    <h2 class="section-heading">Indicadores clave</h2>
+    <div class="metric-grid" aria-label="Indicadores del hospital">
+        @foreach (var metric in overview.Metrics)
+        {
+            <a class="metric-card" asp-page="/Records" asp-route-module="@metric.ModuleKey">
+                <span class="metric-top">
+                    <span class="icon-tile" data-module="@metric.ModuleKey"><partial name="_Icon" model="metric.ModuleKey" /></span>
+                    <partial name="_Icon" model='@("arrow")' />
+                </span>
+                <span class="metric-label">@metric.Label</span>
+                <strong class="metric-value">@metric.Value.ToString("N0")</strong>
+            </a>
+        }
+    </div>
+    }
+    @if (User.Can(WebAccess.Read(Modules.Appointments.Key)))
+    {
+    <div class="dashboard-grid">
+        <section class="panel agenda-panel">
+            <header class="panel-header">
+                <div><h2>Agenda de citas</h2><p>Últimos registros por fecha programada.</p></div>
+                <a class="text-link" asp-page="/Records" asp-route-module="citas">Ver agenda <partial name="_Icon" model='@("arrow")' /></a>
+            </header>
+            @if (overview.Appointments.Count == 0)
+            {
+                <p class="empty">Todavía no hay citas registradas.</p>
+            }
+            else
+            {
+                <div class="data-scroll" tabindex="0" role="region" aria-label="Agenda de citas">
+                    <table>
+                        <thead><tr><th scope="col">Paciente</th><th scope="col">Fecha y hora</th><th scope="col">Estado</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in overview.Appointments)
+                            {
+                                <tr><td class="patient-name">@row[2]</td><td class="stamp">@row[1]</td>
+                                    <td><span class="pill" data-status="@row[6].ToLowerInvariant()">@row[6]</span></td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+        <section class="panel status-panel">
+            <header class="panel-header"><div><h2>Citas por estado</h2><p>Distribución de citas registradas.</p></div></header>
+            @if (overview.Statuses.Count == 0)
+            {
+                <p class="empty">Todavía no hay citas registradas.</p>
+            }
+            else
+            {
+                var total = overview.Statuses.Sum(item => item.Value);
+                <ul class="status-list">
+                    @foreach (var item in overview.Statuses)
+                    {
+                        var percentage = (100m * item.Value / total).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                        <li>
+                            <div><span>@item.Status</span><strong>@item.Value.ToString("N0")</strong></div>
+                            <div class="chart-track" aria-hidden="true"><span style="width:@percentage%"></span></div>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+    }
+}

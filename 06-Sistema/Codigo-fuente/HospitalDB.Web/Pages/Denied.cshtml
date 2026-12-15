@@ -1,0 +1,6 @@
+@page "/sin-permiso"
+@{
+    Response.StatusCode = StatusCodes.Status403Forbidden;
+    ViewData["Title"] = "Acceso restringido";
+}
+<section class="notice notice-error"><h1>Acceso restringido</h1><p>Tu rol no permite realizar esta operación.</p><a asp-page="/Index" class="button">Volver al inicio</a></section>

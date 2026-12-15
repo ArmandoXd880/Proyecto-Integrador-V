@@ -1,0 +1,58 @@
+@model (IReadOnlyList<Column> Columns, IReadOnlyList<string[]> Rows, string Module, bool CanEdit, bool CanManage, bool Inactive)
+@{ var engine = DatabaseConnections.Current(User); }
+<div class="data-scroll" tabindex="0" role="region" aria-label="Resultados de la consulta">
+    <table>
+        <thead>
+            <tr>
+                @foreach (var column in Model.Columns)
+                {
+                    <th scope="col" class="@(column.Kind == CellKind.Money ? "numeric" : "")">@column.Heading</th>
+                }
+                @if (Model.CanEdit || Model.CanManage) { <th scope="col">Acciones</th> }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    @for (var i = 0; i < Model.Columns.Count; i++)
+                    {
+                        var column = Model.Columns[i];
+                        var value = row[i];
+                        var variant = column.Kind switch
+                        {
+                            CellKind.Id => "record-id",
+                            CellKind.DateTime => "stamp",
+                            CellKind.Money => "numeric",
+                            _ => ""
+                        };
+                        <td class="@variant">
+                            @if (column.Kind == CellKind.Status)
+                            {
+                                <span class="pill" data-status="@value.ToLowerInvariant()">@value</span>
+                            }
+                            else
+                            {
+                                @value
+                            }
+                        </td>
+                    }
+                    @if (Model.CanEdit || Model.CanManage)
+                    {
+                        <td><div class="form-actions">
+                            @if (Model.CanEdit)
+                            {
+                                <a class="text-link" asp-page="/EditRecord" asp-route-module="@Model.Module" asp-route-id="@row[0]"><partial name="_Icon" model='@("edit")' />Editar</a>
+                            }
+                            @if (Model.CanManage)
+                            {
+                                <a class="text-link" asp-page="/RecordStatus" asp-route-module="@Model.Module" asp-route-id="@row[0]"
+                                   asp-route-motor="@engine" asp-route-reactivar="@(Model.Inactive ? "true" : null)">@(Model.Inactive ? "Reactivar" : "Dar de baja")</a>
+                            }
+                        </div></td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

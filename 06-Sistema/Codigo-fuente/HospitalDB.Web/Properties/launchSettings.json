@@ -1,0 +1,25 @@
+{
+  "profiles": {
+    "HospitalDB (demo)": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "launchUrl": "acceso",
+      "applicationUrl": "http://127.0.0.1:7087",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "HospitalDB__DemoLocal": "true",
+        "HospitalDB__CargarConfigWindows": "true"
+      }
+    },
+    "HospitalDB.Web": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:7086",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
